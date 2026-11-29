@@ -384,7 +384,7 @@ function admRender(){
  b.innerHTML='<p class="sub">Fundo do site (modo escuro). A mudança é aplicada na hora.</p><div class="sws">'+PRESETS.map((p,i)=>`<button class="swb ${cur===i?"on":""}" data-bg="${i}" style="background:${p[1]||"linear-gradient(150deg,#151515,#2c1620)"}">${p[0]}</button>`).join("")+'</div>';
 }
 function openAdm(){admT="reg";$("#mAdm").classList.add("on");admRender()}
-function tryPin(){const p=$("#pin");if(p.value.trim()==="120221"){adm=true;document.body.classList.add("isadm");$("#mPin").classList.remove("on");openAdm();toast("Modo administrador ativado")}else{p.value="";toast("Código incorreto");p.classList.add("shake");setTimeout(()=>p.classList.remove("shake"),400)}}
+function tryPin(){const p=$("#pin");if(p.value.trim()==="120221"){adm=true;document.body.classList.add("isadm");renderSales();$("#mPin").classList.remove("on");openAdm();toast("Modo administrador ativado")}else{p.value="";toast("Código incorreto");p.classList.add("shake");setTimeout(()=>p.classList.remove("shake"),400)}}
 $("#bAdm").onclick=()=>{if(adm)return openAdm();$("#pin").value="";$("#mPin").classList.add("on");setTimeout(()=>$("#pin").focus(),50)};
 $("#pinOk").onclick=tryPin;
 $("#pin").onkeydown=e=>{if(e.key==="Enter")tryPin()};
@@ -485,7 +485,7 @@ function renderSales(){
  renderTabs();admList();
  const tot=sales.reduce((a,s)=>a+s.tot,0),me=sales.reduce((a,s)=>a+s.me,0),bk=sales.reduce((a,s)=>a+s.bk,0);
  $("#stats").innerHTML=`<div class="stat"><b>${sales.length}</b><small>vendas</small></div><div class="stat"><b class="me">${brl(me)}</b><small>com você</small></div><div class="stat"><b style="color:var(--bank)">${brl(bk)}</b><small>ao banco</small></div>`;
- $("#sales").innerHTML=sales.length?sales.map(s=>`<div class="sale" data-s="${s.id}"><div><b>${esc(s.cli||"Cliente")}</b>${s.par?" 🤝":""}<small>${new Date(s.ts).toLocaleString("pt-BR")} · ${s.ls.length} item(ns) · ${esc(s.emp||"")}</small></div><div style="text-align:right"><b>${brl(s.tot)}</b>${s.sent===false?`<button class="x" data-r="${s.id}" title="Reenviar ao Discord" aria-label="Reenviar ao Discord">↻</button>`:""}<button class="x" data-x="${s.id}" aria-label="Excluir">✕</button></div></div>`).join(""):'<div class="empty">Nenhuma venda registrada ainda.</div>';
+ $("#sales").innerHTML=sales.length?sales.map(s=>`<div class="sale" data-s="${s.id}"><div><b>${esc(s.cli||"Cliente")}</b>${s.par?" 🤝":""}<small>${new Date(s.ts).toLocaleString("pt-BR")} · ${s.ls.length} item(ns) · ${esc(s.emp||"")}</small></div><div style="text-align:right"><b>${brl(s.tot)}</b>${s.sent===false?`<button class="x" data-r="${s.id}" title="Reenviar ao Discord" aria-label="Reenviar ao Discord">↻</button>`:""}${adm?`<button class="x" data-x="${s.id}" aria-label="Excluir">✕</button>`:""}</div></div>`).join(""):'<div class="empty">Nenhuma venda registrada ainda.</div>';
 }
 function receipt(s){
  const L=s.ls.map(l=>`${l.q}× ${l.n}${s.par&&!l.d?" (−20%)":""}  ${brl(l.p*l.q)}`);
