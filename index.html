@@ -232,6 +232,19 @@ html:root[data-theme="light"] .logo img{filter:none}
 .it.sel .th{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}
 .imr{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .btn.up{cursor:pointer;display:inline-block;padding:8px 12px}
+.cl{display:grid;gap:6px;max-height:34vh;overflow:auto;margin:0 -4px 12px;padding:0 4px}
+.cli{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,var(--card));border:1px solid var(--line);animation:cin .25s ease}
+@keyframes cin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cli .th{width:36px;height:36px;border-radius:10px;padding:2px}
+.cli b{display:block;font-size:.86rem;line-height:1.2}
+.cq{display:flex;align-items:center;gap:4px;margin-top:5px}
+.cq button{width:22px;height:22px;border-radius:7px;border:0;background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink);font-weight:700;cursor:pointer;line-height:1;padding:0}
+.cq button.pl{background:var(--acc);color:#fff}
+.cq span{min-width:18px;text-align:center;font-weight:800;font-size:.85rem}
+.cq small{color:var(--mut);font-size:.72rem;margin-left:4px}
+.ct{text-align:right;font-weight:800;font-size:.92rem;white-space:nowrap}
+.ct small{display:block;color:var(--acc);font-size:.68rem;font-weight:700}
+.cl-empty{border:1px dashed var(--line);border-radius:14px;padding:14px;text-align:center;color:var(--mut);font-size:.85rem}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
@@ -269,7 +282,7 @@ html:root[data-theme="light"] .logo img{filter:none}
 <aside class="side">
   <section class="card" id="sumCard">
     <h2>Resumo da venda</h2>
-    <p class="cartl" id="cartl"></p>
+    <div class="cl" id="cartl"></div>
     <div class="row"><span>Subtotal</span><span id="sub">R$ 0</span></div>
     <div class="row" id="dr" style="display:none"><span>Desconto parceria</span><span id="dsc">R$ 0</span></div>
     <div class="row big"><span>Total a cobrar</span><span id="tot">R$ 0</span></div>
@@ -492,7 +505,7 @@ function renderItems(pop){
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function renderSum(){
  const ls=lines(),par=$("#par").checked,r=calc(ls,par);
- $("#cartl").textContent=ls.length?ls.map(l=>l.q+"× "+l.n).join(" · "):"Nenhum item selecionado.";
+ $("#cartl").innerHTML=ls.length?ls.map(l=>{const it=allItems().find(x=>x.id===l.id),v=l.p*l.q,dc=par&&!l.d;return `<div class="cli">${it&&it.img?`<img class="th" src="${esc(it.img)}" alt="">`:'<span class="th ph"></span>'}<div><b>${esc(l.n)}</b><div class="cq"><button data-m="${l.id}" aria-label="menos">\u2212</button><span>${l.q}</span><button class="pl" data-a="${l.id}" aria-label="mais">+</button><small>\u00d7 ${brl(l.p)}</small></div></div><div class="ct">${brl(v)}${dc?"<small>\u221220%</small>":""}</div></div>`}).join(""):'<div class="cl-empty">Nenhum item selecionado.</div>';
  $("#sub").textContent=brl(r.sub);$("#dr").style.display=r.disc?"flex":"none";$("#dsc").textContent="− "+brl(r.disc);
  $("#tot").textContent=brl(r.tot);$("#me").textContent=brl(r.me);$("#bk").textContent=brl(r.bk);renderMat();
 }
