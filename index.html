@@ -380,7 +380,11 @@ const RECIPES=[
 ["Presentes","Buquê de flores","Flor do campo:2,Fita de cetim:2,Papel:4,Saquinho de presente:2"],
 ["Presentes","Rosa","Flor do campo:1,Fita de cetim:1,Papel:2,Saquinho de presente:1"],
 ["Presentes","Presente Laranja / Rosa","Caixa de presente:1,Fita de cetim:1,Papel:1"],
-["Presentes","Urso de pelúcia","Tecido de pelúcia:2,Fita de cetim:1,Algodão:1,Espuma:1"]
+["Presentes","Urso de pelúcia","Tecido de pelúcia:2,Fita de cetim:1,Algodão:1,Espuma:1"],
+["Manutenção","Manutenção: Aliança de casamento","Cobre:1,Fita de cetim:1,Aliança:1,Silicone:1"],
+["Manutenção","Manutenção: Anel de compromisso","Cobre:1,Fita de cetim:1,Anel de compromisso:1,Silicone:1"],
+["Manutenção","Manutenção: Colar de pérolas","Vidro:1,Colar de pérolas:1,Elástico:1,Silicone:1"],
+["Manutenção","Manutenção: Colar para casais","Cobre:1,Elástico:1,Colar para casais:1,Silicone:1"]
 ].map(([c,n,s])=>({c,n,i:s.split(",").map(x=>{const[a,b]=x.split(":");return[a,+b]})}));
 function renderCraft(pop){
  const q=$("#q").value.toLowerCase().trim();
@@ -402,7 +406,7 @@ const PRESETS=[["Noite rosa",""],["Rosé sunset","linear-gradient(150deg,#151515
 function applyBg(i){const p=PRESETS[i]||PRESETS[0];if(p[1]){document.documentElement.style.setProperty("--pg","radial-gradient(900px 520px at 85% -12%,rgba(248,93,138,.22),transparent),"+p[1]);document.body.classList.add("cbg")}else document.body.classList.remove("cbg")}
 applyBg(store.get("vl_bg",0));
 function parseIng(s){return String(s||"").split(",").map(x=>{const p=x.split(":");return[(p[0]||"").trim(),parseFloat(p[1])||0]}).filter(x=>x[0]&&x[1]>0)}
-{const sr=store.get("vl_rec",null);if(sr&&sr.length)RECIPES.splice(0,RECIPES.length,...sr.map(r=>({c:r.c,n:REN[r.n]||r.n,i:parseIng(r.s)})))}
+{const sr=store.get("vl_rec",null);if(sr&&sr.length){const df=RECIPES.slice();RECIPES.splice(0,RECIPES.length,...sr.map(r=>({c:r.c,n:REN[r.n]||r.n,i:parseIng(r.s)})));df.forEach(d=>{if(/^Manuten/.test(d.n)&&!RECIPES.some(r=>r.n===d.n))RECIPES.push(d)})}}
 function saveRec(){store.set("vl_rec",RECIPES.map(r=>({c:r.c,n:r.n,s:r.i.map(x=>x.join(":")).join(",")})));renderMat()}
 function saveCat(){store.set("vl_cat3",cat);renderTabs();renderItems();renderSum()}
 function admList(){
