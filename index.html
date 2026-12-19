@@ -255,6 +255,33 @@ html:root[data-theme="light"] .logo img{filter:none}
 #bUser{display:flex;align-items:center;gap:7px;padding:5px 12px 5px 6px;font-size:.82rem;max-width:200px}
 #uName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px;font-weight:600}
 .av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;font-size:.75rem;flex:none}
+#stats{display:none}
+#sales{grid-template-columns:1fr;gap:8px}
+.rtools{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.rtools input{flex:1;min-width:200px}
+.rtools .btn{padding:9px 14px;font-size:.82rem}
+.fd{border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--ink) 4%,var(--card));overflow:hidden;transition:border-color .2s}
+.fd.open{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.fh{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+.fh:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.fi{color:var(--acc);flex:none}
+.ft{flex:1;display:flex;flex-direction:column;line-height:1.25}
+.ft b{font-size:.98rem}
+.ft small{color:var(--mut);font-size:.76rem}
+.fc{font-size:.76rem;font-weight:700;color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.fv{color:var(--mut);transition:transform .2s}
+.fd.open .fv{transform:rotate(180deg)}
+.fb{display:none;border-top:1px solid var(--line)}
+.fd.open .fb{display:block;animation:cin .2s}
+.fb .sale{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 14px;background:none;gap:12px}
+.fb .sale:last-child{border-bottom:0}
+.fb .sale:hover{background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.stm{color:var(--mut);font-size:.8rem;font-variant-numeric:tabular-nums;min-width:42px}
+.sinf{flex:1;min-width:0}
+.sinf b{display:block;font-size:.92rem}
+.sinf small{color:var(--mut);font-size:.76rem}
+.sr{display:flex;align-items:center;gap:8px}
+.sr b{font-weight:800}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
@@ -284,6 +311,7 @@ html:root[data-theme="light"] .logo img{filter:none}
   </section>
   <section class="card" id="histCard" style="display:none">
     <h2>Vendas registradas</h2>
+    <div class="rtools"><input type="search" id="rq" placeholder="Buscar por cliente, funcionário ou passaporte…"><button class="btn g" id="rOpen">Abrir tudo</button><button class="btn g" id="rClose">Fechar tudo</button></div>
     <div class="stats" id="stats"></div>
     <div class="sales" id="sales"></div>
   </section>
@@ -413,9 +441,10 @@ const DEFREC=RECIPES.slice();
 {const sr=store.get("vl_rec",null);if(sr&&sr.length){RECIPES.splice(0,RECIPES.length,...sr.map(r=>({c:r.c,n:REN[r.n]||r.n,i:parseIng(r.s)})));DEFREC.forEach(d=>{if(/^(Manuten|Pole)/.test(d.n)&&!RECIPES.some(r=>r.n===d.n))RECIPES.push(d)})}}
 function saveRec(){store.set("vl_rec",RECIPES.map(r=>({c:r.c,n:r.n,s:r.i.map(x=>x.join(":")).join(",")})));renderMat();pushCfg()}
 function saveCat(){store.set("vl_cat3",cat);renderTabs();renderItems();renderSum();pushCfg()}
+function admStats(){const t=sales.reduce((a,s)=>a+s.tot,0),m=sales.reduce((a,s)=>a+s.me,0),b=sales.reduce((a,s)=>a+s.bk,0);return `<div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div class="stat"><b>${sales.length}</b><small>vendas</small></div><div class="stat"><b>${brl(t)}</b><small>total vendido</small></div><div class="stat"><b class="me">${brl(m)}</b><small>com os funcion\u00e1rios (80%)</small></div><div class="stat"><b style="color:var(--bank)">${brl(b)}</b><small>ao banco (20%)</small></div></div>`}
 function admList(){
  if(admT!=="reg"||!$("#mAdm").classList.contains("on"))return;
- $("#admBody").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span class="sub">'+sales.length+' registro(s)</span><button class="btn g" id="delAll">Apagar todos</button></div>'+(sales.length?'<div class="sales">'+sales.map(s=>`<div class="sale" style="cursor:default"><div><b>${esc(s.cli||"Cliente")}</b><small>${new Date(s.ts).toLocaleString("pt-BR")} · ${esc(s.emp||"")} · ${brl(s.tot)}</small></div><button class="x" data-x="${s.id}" aria-label="Excluir">✕</button></div>`).join("")+'</div>':'<div class="empty">Nenhum registro.</div>');
+ $("#admBody").innerHTML=admStats()+'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span class="sub">'+sales.length+' registro(s)</span><button class="btn g" id="delAll">Apagar todos</button></div>'+(sales.length?'<div class="sales">'+sales.map(s=>`<div class="sale" style="cursor:default"><div><b>${esc(s.cli||"Cliente")}</b><small>${new Date(s.ts).toLocaleString("pt-BR")} · ${esc(s.emp||"")} · ${brl(s.tot)}</small></div><button class="x" data-x="${s.id}" aria-label="Excluir">✕</button></div>`).join("")+'</div>':'<div class="empty">Nenhum registro.</div>');
 }
 function admRender(){
  const b=$("#admBody");
@@ -475,6 +504,22 @@ async function delSale(id){if(!SRVS)return;try{const r=await fetch("/api/sales?"
 async function loadSales(){try{const r=await fetch("/api/sales",{cache:"no-store"});if(!r.ok)return;const d=await r.json();if(!Array.isArray(d.sales))return;
  if(!SRVS){SRVS=true;if(!store.get("vl_mig",false)){const have=new Set(d.sales.map(x=>x.id)),loc=sales.filter(x=>!have.has(x.id));store.set("vl_mig",true);for(const x of loc)await postSale(x);if(loc.length)return loadSales()}}
  sales=d.sales;store.set("vl_sales",sales);renderSales()}catch(e){}}
+let openDays=null,regQ="";
+const dkey=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function dlabel(k){const a=k.split("-").map(Number),dt=new Date(a[0],a[1]-1,a[2]),t=new Date(),td=new Date(t.getFullYear(),t.getMonth(),t.getDate()),df=Math.round((td-dt)/864e5),wd=dt.toLocaleDateString("pt-BR",{weekday:"long"});return{date:String(a[2]).padStart(2,"0")+"/"+String(a[1]).padStart(2,"0")+"/"+a[0],sub:df===0?"Hoje":df===1?"Ontem":wd.charAt(0).toUpperCase()+wd.slice(1)}}
+const rowHTML=s=>`<div class="sale" data-s="${s.id}"><span class="stm">${new Date(s.ts).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</span><div class="sinf"><b>${esc(s.cli||"Cliente")}${s.par?" \ud83e\udd1d":""}</b><small>${s.ls.length} item(ns) \u00b7 ${esc(s.emp||"\u2014")}</small></div><div class="sr"><b>${brl(s.tot)}</b>${s.sent===false?`<button class="x" data-r="${s.id}" title="Reenviar ao Discord" aria-label="Reenviar ao Discord">\u21bb</button>`:""}${adm?`<button class="x" data-x="${s.id}" aria-label="Excluir">\u2715</button>`:""}</div></div>`;
+function drawSales(){
+ const q=regQ.trim().toLowerCase(),list=q?sales.filter(s=>((s.cli||"")+" "+(s.emp||"")+" "+(s.pass||"")).toLowerCase().includes(q)):sales,g={};
+ list.forEach(s=>{const k=dkey(s.ts);(g[k]=g[k]||[]).push(s)});
+ const keys=Object.keys(g).sort().reverse(),box=$("#sales");
+ if(openDays===null&&keys.length)openDays=new Set([keys[0]]);
+ if(!keys.length){box.innerHTML='<div class="empty">'+(q?"Nenhuma venda encontrada.":"Nenhuma venda registrada ainda.")+'</div>';return}
+ box.innerHTML=keys.map(k=>{const L=dlabel(k),open=!!q||openDays.has(k),n=g[k].length;return `<div class="fd${open?" open":""}"><button class="fh" data-fd="${k}"><svg class="fi" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H9l2 2.5h7.5A2.5 2.5 0 0 1 21 9v8.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg><span class="ft"><b>${L.date}</b><small>${L.sub}</small></span><span class="fc">${n} venda${n>1?"s":""}</span><span class="fv">&#9662;</span></button><div class="fb">${open?g[k].map(rowHTML).join(""):""}</div></div>`}).join("");
+}
+document.addEventListener("click",e=>{const f=e.target.closest("[data-fd]");if(!f)return;const k=f.dataset.fd;if(!openDays)openDays=new Set();openDays.has(k)?openDays.delete(k):openDays.add(k);drawSales()});
+$("#rq").oninput=()=>{regQ=$("#rq").value;drawSales()};
+$("#rOpen").onclick=()=>{openDays=new Set(sales.map(s=>dkey(s.ts)));drawSales()};
+$("#rClose").onclick=()=>{openDays=new Set();drawSales()};
 async function receiptImg(s){
  try{await Promise.all(["400","700","800"].map(w=>document.fonts.load(w+' 20px "Plus Jakarta Sans"')))}catch(e){}
  const F='"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',W=780,P=40,PK="#f85d8a",DK="#151515",MU="#8a7078",BG="#fff4f7";
@@ -555,8 +600,7 @@ function renderSum(){
 function renderSales(){
  renderTabs();admList();
  const tot=sales.reduce((a,s)=>a+s.tot,0),me=sales.reduce((a,s)=>a+s.me,0),bk=sales.reduce((a,s)=>a+s.bk,0);
- $("#stats").innerHTML=`<div class="stat"><b>${sales.length}</b><small>vendas</small></div><div class="stat"><b class="me">${brl(me)}</b><small>com você</small></div><div class="stat"><b style="color:var(--bank)">${brl(bk)}</b><small>ao banco</small></div>`;
- $("#sales").innerHTML=sales.length?sales.map(s=>`<div class="sale" data-s="${s.id}"><div><b>${esc(s.cli||"Cliente")}</b>${s.par?" 🤝":""}<small>${new Date(s.ts).toLocaleString("pt-BR")} · ${s.ls.length} item(ns) · ${esc(s.emp||"")}</small></div><div style="text-align:right"><b>${brl(s.tot)}</b>${s.sent===false?`<button class="x" data-r="${s.id}" title="Reenviar ao Discord" aria-label="Reenviar ao Discord">↻</button>`:""}${adm?`<button class="x" data-x="${s.id}" aria-label="Excluir">✕</button>`:""}</div></div>`).join(""):'<div class="empty">Nenhuma venda registrada ainda.</div>';
+  drawSales();
 }
 function receipt(s){
  const L=s.ls.map(l=>`${l.q}× ${l.n}${s.par&&!l.d?" (−20%)":""}  ${brl(l.p*l.q)}`);
